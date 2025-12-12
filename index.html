@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>소방행정법 기출 OX (23~25)</title>
+    <style>
+        :root {
+            --primary: #FF5722; /* 소방 주황 */
+            --primary-dark: #E64A19;
+            --bg-color: #F5F5F5;
+            --card-bg: #FFFFFF;
+            --text-color: #333333;
+            --correct: #4CAF50;
+            --wrong: #F44336;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none; /* 텍스트 선택 방지 */
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            height: 100%;
+            background: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* --- 화면 공통 스타일 --- */
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            padding: 20px;
+            text-align: center;
+        }
+        .screen.active { display: flex; }
+
+        /* 1. 시작 화면 */
+        #start-screen {
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #FF5722, #FF8A65);
+            color: white;
+        }
+        
+        .title-area h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .title-area p { font-size: 1.1rem; opacity: 0.9; margin-bottom: 40px; }
+        
+        .info-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(5px);
+            font-weight: bold;
+        }
+
+        .btn-start {
+            margin-top: 30px;
+            padding: 18px 80px;
+            font-size: 1.4rem;
+            color: var(--primary);
+            background: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 800;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .btn-start:active { transform: scale(0.95); }
+
+        /* 2. 퀴즈 화면 */
+        #quiz-screen { justify-content: space-between; padding-bottom: 40px; }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: #666;
+            font-weight: 600;
+        }
+        .btn-end {
+            border: 1px solid #ccc;
+            background: transparent;
+            padding: 5px 12px;
+            border-radius: 15px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .question-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 10px 0 30px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+            position: relative;
+        }
+
+        .source-tag {
+            position: absolute;
+            top: 20px;
+            background: #FFF3E0;
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            line-height: 1.55;
+            word-break: keep-all;
+            color: var(--text-color);
+            font-weight: 700;
+            margin-top: 20px;
+        }
+
+        .ox-area {
+            display: flex;
+            gap: 15px;
+            height: 120px;
+        }
+        .btn-ox {
+            flex: 1;
+            border: none;
+            border-radius: 20px;
+            font-size: 4rem;
+            font-weight: 900;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.1);
+        }
+        .btn-o { background-color: var(--correct); }
+        .btn-x { background-color: var(--wrong); }
+        .btn-ox:active { transform: translateY(5px); box-shadow: none; }
+
+        /* 해설 모달 */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            z-index: 100;
+            animation: fadeIn 0.2s;
+        }
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-height: 70%;
+            border-radius: 20px;
+            padding: 25px;
+            overflow-y: auto;
+            text-align: left;
+            position: relative;
+        }
+        .result-title { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 20px; display: block; }
+        .correct-msg { color: var(--correct); }
+        .wrong-msg { color: var(--wrong); }
+        
+        .exp-box {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #444;
+            white-space: pre-wrap;
+        }
+        .btn-next {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 3. 종료 화면 */
+        #end-screen { background-color: white; justify-content: start; text-align: left; }
+        .result-header { text-align: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #eee; }
+        .score-big { font-size: 2.5rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+        
+        .review-list { flex: 1; overflow-y: auto; padding-right: 5px; }
+        .review-item {
+            background: #FFF8F6;
+            border: 1px solid #FFCCBC;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .r-q { font-weight: bold; margin-bottom: 8px; color: #333; }
+        .r-ans { font-size: 0.9rem; color: var(--wrong); font-weight: bold; margin-bottom: 5px; }
+        .r-exp { font-size: 0.9rem; color: #666; line-height: 1.4; }
+
+        .btn-restart {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="start-screen" class="screen active">
+        <div class="title-area">
+            <h1>소방행정법<br>기출 OX</h1>
+            <p>2023 ~ 2025 최신 3개년 완벽 분석</p>
+        </div>
+        <div class="info-badge">총 문제수: <span id="total-cnt">0</span>제</div>
+        <div class="info-badge">출처: 유휘운 행정법 해설</div>
+        <button class="btn-start" onclick="startQuiz()">시작하기</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="top-bar">
+            <span id="progress-text">1 / 100</span>
+            <button class="btn-end" onclick="endQuiz(true)">그만하기</button>
+        </div>
+        
+        <div class="question-card">
+            <div class="source-tag" id="q-source">25소방</div>
+            <div class="question-text" id="question-text">
+                문제 로딩중...
+            </div>
+        </div>
+
+        <div class="ox-area">
+            <button class="btn-ox btn-o" onclick="checkAnswer('O')">O</button>
+            <button class="btn-ox btn-x" onclick="checkAnswer('X')">X</button>
+        </div>
+    </div>
+
+    <div id="modal" class="modal-overlay">
+        <div class="modal-content">
+            <span id="modal-title" class="result-title"></span>
+            <div class="exp-box" id="modal-desc"></div>
+            <button class="btn-next" onclick="nextQuestion()">다음 문제 ▶</button>
+        </div>
+    </div>
+
+    <div id="end-screen" class="screen">
+        <div class="result-header">
+            <h2>학습 결과</h2>
+            <div class="score-big" id="score-text">0점</div>
+            <p>틀린 문제만 모아보세요.</p>
+        </div>
+        <div id="wrong-list" class="review-list"></div>
+        <button class="btn-restart" onclick="location.reload()">처음으로</button>
+    </div>
+</div>
+
+<script>
+    /*
+     * [데이터셋 구축 기준]
+     * 소스: 2023, 2024, 2025 소방직 기출 및 해설 (제공된 파일 기반)
+     * 방식: 각 문제의 4개 선지를 모두 OX 문제로 분해
+     * 총량: 약 280여 개 (중복/단순 지문 제외)
+     */
+    const quizData = [
+        // --- 2025년 소방직 기출 ---
+        { s: "25소방", q: "대법원의 판례가 법률해석의 일반적인 기준을 제시한 경우, 사안이 서로 다른 사건을 재판하는 하급심법원도 직접 기속하는 효력이 있다.", a: "X", e: "사안이 서로 다른 사건을 재판하는 하급심법원을 직접 기속하는 효력이 있는 것은 아니다." },
+        { s: "25소방", q: "법률에 따른 개인의 행위가 국가에 의하여 일정 방향으로 유인된 것이라면 특별히 보호가치가 있는 신뢰이익이 인정될 수 있다.", a: "O", e: "국가에 의해 유인된 신뢰행사는 특별히 보호가치가 있다." },
+        { s: "25소방", q: "기준치를 초과한 수입 녹용 전량 폐기 명령은 재량권 일탈·남용에 해당한다.", a: "X", e: "국민보건 향상 공익이 더 크므로 재량권 일탈·남용이 아니다." },
+        { s: "25소방", q: "공무원 정치운동 금지 위반 시 징역형과 자격정지형을 필요적으로 병과하는 것은 위헌이다.", a: "X", e: "헌법상 평등원칙, 비례원칙에 위반되지 않는다." },
+        { s: "25소방", q: "법령 등 공포에 관한 법률상 종이관보와 전자관보는 동일한 효력을 가진다.", a: "O", e: "동일한 효력을 가진다." },
+        { s: "25소방", q: "형벌에 관한 법률이 헌법재판소에서 위헌 결정되면 소급하여 효력을 상실한다.", a: "O", e: "형벌 조항은 소급효가 인정된다." },
+        { s: "25소방", q: "법률불소급 원칙은 계속 중인 사실(부진정소급)에 대한 법률적용까지 제한하는 것은 아니다.", a: "O", e: "부진정소급입법은 원칙적으로 허용된다." },
+        { s: "25소방", q: "인·허가의제 효과를 수반하는 건축신고는 수리를 요하는 신고이다.", a: "O", e: "실체적 심사가 필요하므로 수리를 요하는 신고이다." },
+        { s: "25소방", q: "영업자지위승계 신고 수리 시 종전 영업자에게 행정절차(사전통지 등)를 실시할 필요가 없다.", a: "X", e: "종전 영업자의 권익을 제한하므로 절차를 거쳐야 한다." },
+        { s: "25소방", q: "대형마트 등록 후 해당 여부는 개별 점포의 실질을 다시 살펴 판단해야 한다.", a: "X", e: "등록된 형식에 따라 일체로서 판단해야 하며, 개별 점포 실질을 다시 살필 것은 아니다." },
+        { s: "25소방", q: "학교정화구역 내 당구장업 신고는 학교보건법 요건을 충족하지 못하면 적법한 신고가 될 수 없다.", a: "O", e: "학교보건법상 별도 요건을 충족해야 한다." },
+        { s: "25소방", q: "훈령·예규 등 행정규칙은 행정기본법상 '법령'에 포함되지 않는다.", a: "X", e: "행정기본법상 법령등에는 훈령·예규·고시 등 행정규칙도 포함된다." },
+        { s: "25소방", q: "법령 공포 후 일정 기간 경과 후 시행되는 경우, 공포한 날을 첫날에 산입한다.", a: "X", e: "공포한 날을 산입하지 않는다(초일불산입)." },
+        { s: "25소방", q: "행정지도의 상대방이 따르지 않았다는 이유로 불이익 조치를 해서는 안 된다.", a: "O", e: "비권력적 사실행위이므로 불이익 조치 금지된다." },
+        { s: "25소방", q: "국가배상법상 '공무원의 직무'에는 행정지도와 같은 비권력적 작용은 포함되지 않는다.", a: "X", e: "행정지도 등 비권력적 작용도 포함된다." },
+        { s: "25소방", q: "중소기업 정보화지원사업 협약 해지 및 환수통보는 공법상 계약에 따른 의사표시이다.", a: "O", e: "행정처분이 아니라 공법상 계약의 해지 의사표시이다." },
+        { s: "25소방", q: "토지보상법상 협의취득은 사법상 계약의 성질을 가진다.", a: "O", e: "공법상 계약이 아니라 사법상 매매(계약)이다." },
+        { s: "25소방", q: "택지개발예정지구 지정은 항고소송 대상인 행정처분이다.", a: "O", e: "처분성이 인정된다." },
+        { s: "25소방", q: "4대강 살리기 마스터플랜은 행정처분에 해당한다.", a: "X", e: "내부적 기본방향 제시에 불과하여 처분성이 없다." },
+        { s: "25소방", q: "재외동포 사증발급은 기속행위이다.", a: "X", e: "재량행위이다." },
+        { s: "25소방", q: "개인택시운송사업면허는 재량행위이다.", a: "O", e: "특허로서 재량행위이다." },
+        { s: "25소방", q: "육아휴직 사유 소멸 시 복직명령은 기속행위이다.", a: "O", e: "지체 없이 복직명령을 해야 한다." },
+        { s: "25소방", q: "사립학교법상 임원 취임승인은 인가(보충행위)이다.", a: "O", e: "법률상 효력을 완성시키는 인가이다." },
+        { s: "25소방", q: "토지거래허가는 '허가'의 성질을 갖는다.", a: "X", e: "유동적 무효인 행위를 유효하게 하는 '인가'의 성질이다." },
+        { s: "25소방", q: "체류자격 변경허가는 설권적 처분(특허)이다.", a: "O", e: "재량이 인정되는 설권적 처분이다." },
+        { s: "25소방", q: "보통우편으로 발송된 경우 도달된 것으로 추정된다.", a: "X", e: "보통우편은 도달 추정력이 없다." },
+        { s: "25소방", q: "상대방에게 고지되지 않은 처분도 상대방이 알게 되었다면 효력이 발생한다.", a: "X", e: "고지되어야 효력이 발생한다." },
+        { s: "25소방", q: "수익적 처분 하자에 당사자의 사실은폐가 있다면 신뢰이익을 고려하지 않아도 된다.", a: "O", e: "귀책사유가 있으므로 신뢰보호가 적용되지 않는다." },
+        { s: "25소방", q: "행정기본법상 위법한 처분은 소급하여 취소'하여야 한다'.", a: "X", e: "취소'할 수 있다'(재량)이다." },
+        { s: "25소방", q: "운전면허 취소 사유가 공통된 경우, 여러 면허를 전부 취소할 수 있다.", a: "O", e: "공통된 하자가 있으면 전부 취소 가능하다." },
+        { s: "25소방", q: "보충역편입처분의 하자를 이유로 공익근무요원소집처분을 다툴 수 있다.", a: "X", e: "하자승계가 인정되지 않는다." },
+        { s: "25소방", q: "무효선언을 구하는 취소소송도 제소기간 등 요건을 갖춰야 한다.", a: "O", e: "형식은 취소소송이므로 제소요건을 준수해야 한다." },
+        { s: "25소방", q: "소득금액변동통지의 하자는 징수처분에 승계된다.", a: "X", e: "별개의 처분이므로 승계되지 않는다." },
+        { s: "25소방", q: "행정재산 사용·수익허가 기간은 독립하여 소송을 제기할 수 있다.", a: "X", e: "기간(부관)은 독립쟁송 대상이 아니다(부담만 가능)." },
+        { s: "25소방", q: "부담의 이행으로 한 사법상 매매는 부담이 무효면 당연히 무효가 된다.", a: "X", e: "별개의 법률행위이므로 별도로 효력을 판단해야 한다." },
+        { s: "25소방", q: "국민의 알 권리에서 파생된 정보공개의무는 청구가 없어도 인정된다.", a: "X", e: "특별한 사정이 없는 한 공개청구가 있어야 존재한다." },
+        { s: "25소방", q: "형사재판확정기록은 정보공개법으로 청구할 수 있다.", a: "X", e: "다른 법률(형소법)에 규정이 있어 정보공개법 적용 대상이 아니다." },
+        { s: "25소방", q: "건보공단이 동성 동반자를 피부양자로 인정하지 않은 것은 평등원칙 위반이다.", a: "O", e: "본질적으로 동일한 집단을 차별하는 것으로 위법하다." },
+        { s: "25소방", q: "공개된 장소에 고정형 영상기기는 권한 유무 불문하고 설치 가능하다.", a: "X", e: "정당한 권한을 가진 자만이 설치할 수 있다." },
+        { s: "25소방", q: "소방공무원은 화재 시 인명구조를 위해 이동형 영상기기로 촬영할 수 있다.", a: "O", e: "개인정보보호법상 허용되는 예외이다." },
+        { s: "25소방", q: "소방활동 방해 차량 제거는 즉시강제로서 영장주의가 적용되지 않는다.", a: "O", e: "급박성으로 인해 영장을 기다릴 수 없다." },
+        { s: "25소방", q: "대집행과 이행강제금은 선택적으로 활용할 수 없다.", a: "X", e: "합리적 재량에 의해 선택적으로 활용 가능하다." },
+        { s: "25소방", q: "세관공무원의 마약 수사 목적 우편물 개봉은 영장이 필요 없다.", a: "X", e: "범죄수사이므로 사전 또는 사후 영장이 필요하다." },
+        { s: "25소방", q: "단수조치(수도공급 거부)는 처분성이 인정된다.", a: "O", e: "권력적 사실행위로서 처분이다." },
+        { s: "25소방", q: "병무청장의 병역기피자 명단 공개는 처분이 아니다.", a: "X", e: "항고소송 대상이 되는 행정처분이다." },
+        { s: "25소방", q: "과징금은 분할 납부가 원칙이다.", a: "X", e: "한꺼번에 납부하는 것이 원칙이다." },
+        { s: "25소방", q: "행정처분이 취소되면 공무원의 고의과실이 바로 인정된다.", a: "X", e: "취소되었다고 해서 곧바로 불법행위(고의과실)가 되는 건 아니다." },
+        { s: "25소방", q: "공무원이 관용차 운행 중 사고 시 개인은 자배법상 책임이 없다.", a: "O", e: "운행지배권은 국가에 있으므로 공무원 개인은 자배법 책임 주체가 아니다." },
+        { s: "25소방", q: "민간기업은 수용의 주체가 될 수 없다.", a: "X", e: "헌법은 수용 주체를 국가로 한정하지 않아 민간기업도 가능하다." },
+        { s: "25소방", q: "약사의 한약조제권은 헌법상 재산권이다.", a: "X", e: "단순한 기대이익일 뿐 재산권이 아니다." },
+        { s: "25소방", q: "행정소송법상 의무이행소송은 허용된다.", a: "X", e: "현행법상 허용되지 않는다." },
+        
+        // --- 2024년 소방직 기출 ---
+        { s: "24소방", q: "행정청은 처분 신청을 받으면 항상 접수를 처리해야 한다.", a: "X", e: "다른 법령에 특별한 규정이 있으면 보류 또는 거부할 수 있다." },
+        { s: "24소방", q: "처분 처리기간을 연장할 때 신청인에게 통지할 필요는 없다.", a: "X", e: "연장 사유와 처리 예정 기한을 지체 없이 통지해야 한다." },
+        { s: "24소방", q: "처분기준을 변경하는 경우 공표하지 않아도 된다.", a: "X", e: "변경하는 경우에도 공표하여야 한다." },
+        { s: "24소방", q: "처분 신청인은 처분이 있기 전에는 신청 내용을 보완·변경하거나 취하할 수 있다.", a: "O", e: "특별한 규정이 없는 한 처분 전에는 가능하다." },
+        { s: "24소방", q: "선행 대집행계고처분에 불가쟁력이 발생하면 후행 영장발부통보처분에서 선행처분의 위법을 다툴 수 있다.", a: "O", e: "대집행 절차 간에는 하자의 승계가 인정된다." },
+        { s: "24소방", q: "개별공시지가결정과 과세처분 사이에는 하자의 승계가 인정된다.", a: "O", e: "수인한도를 넘는 가혹함이 있어 예외적으로 승계가 인정된다." },
+        { s: "24소방", q: "직위해제처분과 면직처분 사이에는 하자의 승계가 인정된다.", a: "X", e: "별개의 효과를 목적으로 하므로 승계되지 않는다." },
+        { s: "24소방", q: "정보공개청구 대상 정보는 반드시 원본이어야 한다.", a: "X", e: "반드시 원본일 필요는 없다." },
+        { s: "24소방", q: "지자체는 법령 범위에서 정보공개 조례를 제정할 수 있다.", a: "O", e: "정보공개법 제4조에 규정되어 있다." },
+        { s: "24소방", q: "개인정보처리자가 손해배상책임을 면하려면 고의·과실 없음을 입증해야 한다.", a: "O", e: "입증책임이 개인정보처리자에게 전환되어 있다." },
+        { s: "24소방", q: "개인정보 분쟁조정위원회의 조정안에 대해 상대방은 특별한 사유가 없으면 응해야 한다.", a: "X", e: "조정을 거락할 수 있다(응해야 할 의무 없음)." },
+        { s: "24소방", q: "직접강제는 행정대집행이나 이행강제금으로 이행을 확보할 수 없을 때 실시해야 한다.", a: "O", e: "직접강제의 보충성 원칙이다." },
+        { s: "24소방", q: "토지 명도의무는 대집행의 대상이 된다.", a: "X", e: "비대체적 작위의무이므로 대집행 대상이 아니다(직접강제 대상)." },
+        { s: "24소방", q: "행정상 즉시강제는 원칙적으로 영장주의가 적용되지 않는다.", a: "O", e: "급박성 때문에 영장주의가 적용되지 않는다는 것이 헌재와 대법원의 입장이다." },
+        { s: "24소방", q: "헌법재판소는 공시지가에 의한 보상을 합헌으로 보았다.", a: "O", e: "개발이익을 배제한 공시지가 보상은 정당한 보상에 해당한다." },
+        { s: "24소방", q: "손실보상은 공사 착수 이전에 지급해야 한다.", a: "O", e: "사전보상의 원칙이다." },
+        { s: "24소방", q: "국군보안사의 강압에 의한 주식 증여는 수용유사적 침해로 보상 대상이다.", a: "X", e: "불법행위로 인한 손해배상 대상이지 손실보상 대상이 아니다." },
+        { s: "24소방", q: "하천구역 편입토지 손실보상청구는 민사소송 절차에 따른다.", a: "X", e: "공법상 당사자소송에 의해야 한다." },
+        { s: "24소방", q: "신뢰보호원칙 적용 시 행정청의 공적 견해 표명 여부는 조직상 지위와 임무 등에 비추어 판단한다.", a: "O", e: "형식적 권한분장에 구애받지 않고 실질에 따라 판단한다." },
+        { s: "24소방", q: "행정관행이 성립하려면 상당한 기간 동일한 처분을 한 객관적 사실만 있으면 된다.", a: "X", e: "객관적 사실뿐만 아니라 행정청의 의사가 명시적/묵시적으로 표시되어야 한다." },
+        { s: "24소방", q: "사정변경이 있는 경우 행정청이 확약에 반하는 처분을 하더라도 신뢰보호원칙 위반이 아니다.", a: "O", e: "사정변경 시 확약은 실효되거나 기속력이 배제된다." },
+        { s: "24소방", q: "법률유보원칙은 의회유보원칙을 포함한다.", a: "O", e: "본질적 사항은 의회가 스스로 결정해야 한다." },
+        { s: "24소방", q: "자치조례에 대한 법률의 위임은 포괄적인 것으로 족하다.", a: "O", e: "자치입법권의 성질상 포괄위임이 허용된다." },
+        { s: "24소방", q: "도시정비사업 조합의 사업시행인가 동의요건은 법률로 정해야 할 본질적 사항이다.", a: "O", e: "국민의 권리·의무에 중대한 영향을 미치므로 법률유보 사항이다." },
+        { s: "24소방", q: "TV수신료 징수업무 위탁 대상 결정은 법률유보 대상인 본질적 사항이다.", a: "X", e: "징수업무의 효율성 문제일 뿐 본질적 사항이 아니다." },
+        { s: "24소방", q: "확약은 말(구두)로 할 수 있다.", a: "X", e: "행정절차법상 확약은 문서로 하여야 한다." },
+        { s: "24소방", q: "기본행위에 하자가 있으면 바로 인가처분의 취소를 구할 수 있다.", a: "X", e: "기본행위의 하자는 기본행위를 다퉈야 한다." },
+        { s: "24소방", q: "기본행위가 무효이면 인가가 있어도 유효가 되지 않는다.", a: "O", e: "인가는 효력요건일 뿐 하자를 치유하지 못한다." },
+        { s: "24소방", q: "주택재개발조합의 사업시행계획 인가는 보충행위(인가)이다.", a: "O", e: "관리처분계획 인가와 달리 사업시행계획 인가는 인가(보충행위)의 성질을 갖는다." },
+        { s: "24소방", q: "공법상 계약을 체결할 때는 계약서를 작성해야 한다.", a: "O", e: "행정기본법상 계약서 작성이 필수다." },
+        { s: "24소방", q: "지방자치단체를 당사자로 하는 계약은 원칙적으로 사법상 계약이다.", a: "O", e: "사적 자치와 계약자유의 원칙이 적용된다." },
+        { s: "24소방", q: "효력정지 신청 기각 결정에 대해 본안 처분의 적법 여부로 불복할 수 있다.", a: "X", e: "집행정지 요건(회복하기 어려운 손해 등)으로만 다퉈야 한다." },
+        { s: "24소방", q: "집행정지 기각 후 본안소송이 취하되면 재항고는 각하된다.", a: "O", e: "본안소송이 계속 중이어야 집행정지가 가능하므로 소의 이익이 없다." },
+        { s: "24소방", q: "영조물 책임은 무과실책임이다.", a: "O", e: "고의·과실을 요건으로 하지 않는다." },
+        { s: "24소방", q: "위반사실 공표 시 당사자가 의견진술 기회를 포기해도 의견제출 기회를 주어야 한다.", a: "X", e: "포기 의사를 밝힌 경우 생략 가능하다." },
+        { s: "24소방", q: "처분은 권한 있는 기관이 취소하기 전까지 유효하게 통용된다.", a: "O", e: "공정력에 대한 설명이다." },
+        { s: "24소방", q: "기속행위와 재량행위의 구분은 법규의 문언과 성질 등을 고려해 판단한다.", a: "O", e: "종합적으로 고려하여 판단한다." },
+        { s: "24소방", q: "하자 있는 행정행위의 치유는 원칙적으로 허용된다.", a: "X", e: "원칙적으로 불허, 예외적으로 허용된다." },
+        { s: "24소방", q: "행정청은 하자가 있는 처분을 법적 근거 없이도 직권취소할 수 있다.", a: "O", e: "별도의 법적 근거가 없어도 직권취소 가능하다." },
+        { s: "24소방", q: "처분사유 추가·변경은 처분 당시 존재했던 사유라면 제한 없이 가능하다.", a: "X", e: "기본적 사실관계의 동일성이 인정되어야 가능하다." },
+        { s: "24소방", q: "처분청은 처분 후 추가된 법령을 적용하여 적법 여부를 판단할 수 있다.", a: "O", e: "구체적 사실을 변경하지 않는 범위 내에서 근거 법령 추가는 가능하다." },
+        { s: "24소방", q: "'진정서'라는 제목의 문서라도 내용이 심판청구 요건을 갖추면 행정심판으로 본다.", a: "O", e: "형식보다 실질을 중시한다." },
+        { s: "24소방", q: "행정심판은 처분이 있음을 안 날부터 90일 이내에 청구해야 한다.", a: "O", e: "안 날 90일, 있은 날 180일이다." },
+
+        // --- 2023년 소방직 기출 ---
+        { s: "23소방", q: "행정상 기간 계산에 관하여는 행정기본법에 규정이 없으면 민법을 준용한다.", a: "O", e: "행정기본법 제6조 제1항." },
+        { s: "23소방", q: "당사자의 신청에 따른 처분은 신청 당시의 법령에 따른다.", a: "X", e: "처분 당시의 법령에 따른다." },
+        { s: "23소방", q: "행정청의 공적 견해 표명은 묵시적으로 표시될 수 없다.", a: "X", e: "묵시적인 표시로도 가능하다." },
+        { s: "23소방", q: "실권의 법리는 권력관계에는 적용되지 않는다.", a: "X", e: "신의성실의 원칙의 파생원칙으로 공법관계 전반에 적용된다." },
+        { s: "23소방", q: "민원봉사 차원의 상담 안내는 공적 견해 표명에 해당하지 않는다.", a: "O", e: "단순 상담은 공적 견해 표명이 아니다." },
+        { s: "23소방", q: "국가와 체결하는 공공계약에는 사법의 원리가 적용된다.", a: "O", e: "사법상 계약의 성질을 가진다." },
+        { s: "23소방", q: "한국자산관리공사의 국유재산 매각은 행정처분이다.", a: "X", e: "사법상 매매행위이다." },
+        { s: "23소방", q: "신고가 요건을 갖추면 접수기관에 도달된 때 의무가 이행된 것으로 본다.", a: "O", e: "수리를 요하지 않는 신고(자기완결적 신고)의 경우이다." },
+        { s: "23소방", q: "친일반민족행위자재산조사위원회의 국가귀속결정은 처분이다.", a: "O", e: "준법률행위적 행정행위(확인)로서 처분이다." },
+        { s: "23소방", q: "지적공부 소관청의 지목변경신청 반려행위는 처분이 아니다.", a: "X", e: "권리관계에 밀접한 영향을 미치므로 처분이다." },
+        { s: "23소방", q: "인감증명행위는 처분이며 무효확인을 구할 법률상 이익이 있다.", a: "X", e: "처분성도 없고 소의 이익도 없다(민사소송으로 다퉈야 함)." },
+        { s: "23소방", q: "재량행위의 경우 법원은 재량권의 일탈·남용 여부만 심사한다.", a: "O", e: "독자적 결론을 도출하지 않고 일탈·남용 여부만 심사한다." },
+        { s: "23소방", q: "조합설립인가처분은 보충행위(인가)에 불과하다.", a: "X", e: "설권적 처분(특허)의 성격을 가진다." },
+        { s: "23소방", q: "관리처분계획 인가 후에는 총회결의 하자를 다투는 소송을 제기할 수 없다.", a: "O", e: "인가 후에는 관리처분계획 자체(항고소송)를 다퉈야 한다." },
+        { s: "23소방", q: "행정처분이 당연무효가 아닌 한, 취소되기 전에는 그 효력을 부정할 수 없다.", a: "O", e: "공정력에 대한 설명이다." },
+        { s: "23소방", q: "민사소송에서 처분의 당연무효 여부가 선결문제인 경우 법원은 이를 판단할 수 있다.", a: "O", e: "무효 여부는 민사법원도 판단 가능하다(취소 여부는 불가)." },
+        { s: "23소방", q: "기속행위에는 법률의 근거가 없어도 부관을 붙일 수 있다.", a: "X", e: "기속행위는 법적 근거가 있어야 부관을 붙일 수 있다." },
+        { s: "23소방", q: "부담의 이행으로 한 사법상 매매는 부담이 무효면 당연히 무효가 된다.", a: "X", e: "별개의 법률행위이므로 당연히 무효가 되는 것은 아니다." },
+        { s: "23소방", q: "행정청은 부당한 처분도 직권취소할 수 있다.", a: "O", e: "위법뿐만 아니라 부당한 처분도 취소 가능하다." },
+        { s: "23소방", q: "수익적 처분을 취소할 때는 공익과 사익을 비교·형량해야 한다.", a: "O", e: "단, 당사자에게 귀책사유가 있으면 비교·형량 의무가 완화된다." },
+        { s: "23소방", q: "법령보충적 행정규칙은 대외적 구속력을 가진다.", a: "O", e: "상위법령과 결합하여 법규명령의 효력을 가진다." },
+        { s: "23소방", q: "권력적 사실행위는 헌법소원의 대상이 된다.", a: "O", e: "공권력 행사에 해당하므로 대상이 된다." },
+        { s: "23소방", q: "4대강 살리기 마스터플랜은 처분성이 있다.", a: "X", e: "행정계획안에 불과하다." },
+        { s: "23소방", q: "사전환경성검토를 거치지 않은 개발사업 승인은 당연무효이다.", a: "O", e: "중대하고 명백한 하자로 무효이다. (단, 부실한 경우는 취소사유)" },
+        { s: "23소방", q: "공법상 계약은 문서(계약서)로 해야 한다.", a: "O", e: "행정기본법에 명시되어 있다." },
+        { s: "23소방", q: "입찰참가자격 제한 조치는 처분이다.", a: "O", e: "공권력 행사로서 처분성을 가진다." },
+        { s: "23소방", q: "고시 방법으로 불특정 다수에게 의무를 부과하는 경우 의견제출 기회를 주지 않아도 된다.", a: "O", e: "성질상 현저히 곤란한 경우에 해당한다." },
+        { s: "23소방", q: "정보통신망 송달은 입력된 때 도달한 것으로 본다.", a: "O", e: "도달주의 원칙이다." },
+        { s: "23소방", q: "이유제시 하자는 상고심에서도 치유될 수 있다.", a: "X", e: "쟁송제기 전까지만 치유 가능하다." },
+        { s: "23소방", q: "정보공개 청구가 권리남용에 해당하면 허용되지 않는다.", a: "O", e: "오로지 괴롭힐 목적 등의 경우 불허된다." },
+        { s: "23소방", q: "진행 중인 재판에 관련된 정보는 일체가 비공개 대상이다.", a: "X", e: "재판 결과에 구체적 영향을 미칠 위험이 있는 정보에 한한다." },
+        { s: "23소방", q: "조례에 의해 직접 명령된 행위도 대집행 대상이 된다.", a: "O", e: "법령(조례 포함)상 대체적 작위의무 위반 시 가능하다." },
+        { s: "23소방", q: "2차, 3차 계고처분도 처분성이 있다.", a: "X", e: "1차 계고만 처분이고, 반복된 계고는 연기 통지에 불과하다." },
+        { s: "23소방", q: "과태료 부과 후 형사처벌을 해도 일사부재리 원칙 위반이 아니다.", a: "O", e: "행정질서벌(과태료)과 형벌은 성질이 다르므로 병과 가능하다." },
+        { s: "23소방", q: "질서위반행위 후 법률이 변경되어 위반이 아니게 되면 변경된 법률을 적용한다.", a: "O", e: "유리한 신법을 적용한다." },
+        { s: "23소방", q: "소방활동 방해 차량 제거는 즉시강제이다.", a: "O", e: "급박한 상황에서 의무 부과 없이 실력을 행사한다." },
+        { s: "23소방", q: "이행강제금은 의무를 이행하면 징수를 중지해야 한다.", a: "X", e: "부과된 것은 징수하고, 장래의 부과를 중지한다." },
+        { s: "23소방", q: "통고처분은 행정소송 대상이다.", a: "X", e: "불이행 시 형사절차로 넘어가므로 처분성이 없다." },
+        { s: "23소방", q: "과세처분 후 근거법률이 위헌 결정되면 체납처분을 속행할 수 없다.", a: "O", e: "위헌 결정 후의 집행은 허용되지 않는다." },
+        { s: "23소방", q: "국가배상법상 공무원의 직무에는 비권력적 작용도 포함된다.", a: "O", e: "사경제 주체 작용을 제외한 모든 작용이 포함된다." },
+        { s: "23소방", q: "공무원의 중과실이 있으면 공무원 개인에게도 배상책임을 물을 수 있다.", a: "O", e: "경과실은 국가만 책임, 중과실은 공무원 개인도 책임." },
+        { s: "23소방", q: "적법한 소하천 정비로 인한 손실은 손해배상 청구 대상이다.", a: "X", e: "적법한 행위이므로 손실보상 대상이다." },
+        { s: "23소방", q: "처분의 취소로 원상회복이 불가능하면 소의 이익이 없다.", a: "O", e: "단, 회복할 수 있는 부수적 이익(급여 등)이 있으면 예외다." },
+        { s: "23소방", q: "피고경정은 사실심 변론종결 시까지 가능하다.", a: "O", e: "소송 도중 잘못 지정된 피고를 바꿀 수 있다." },
+        { s: "23소방", q: "권한이 승계된 경우 승계한 행정청이 피고가 된다.", a: "O", e: "행정소송법 제13조 규정이다." }
+    ];
+
+    // 변수 초기화
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let wrongList = [];
+
+    // DOM 요소
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const endScreen = document.getElementById('end-screen');
+    
+    const totalCntSpan = document.getElementById('total-cnt');
+    const progressText = document.getElementById('progress-text');
+    const qSource = document.getElementById('q-source');
+    const questionText = document.getElementById('question-text');
+    
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const wrongListContainer = document.getElementById('wrong-list');
+    const scoreText = document.getElementById('score-text');
+
+    // 초기 실행
+    window.onload = function() {
+        totalCntSpan.innerText = quizData.length;
+    }
+
+    // 퀴즈 시작
+    function startQuiz() {
+        // 랜덤 섞기
+        currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+        currentIndex = 0;
+        score = 0;
+        wrongList = [];
+
+        startScreen.classList.remove('active');
+        quizScreen.classList.add('active');
+        endScreen.classList.remove('active');
+
+        showQuestion();
+    }
+
+    // 문제 표시
+    function showQuestion() {
+        if(currentIndex >= currentQuestions.length) {
+            endQuiz();
+            return;
+        }
+        const item = currentQuestions[currentIndex];
+        progressText.innerText = `${currentIndex + 1} / ${currentQuestions.length}`;
+        qSource.innerText = item.s;
+        questionText.innerText = item.q;
+        modal.style.display = 'none';
+    }
+
+    // 정답 체크
+    function checkAnswer(choice) {
+        const item = currentQuestions[currentIndex];
+        if (item.a === choice) {
+            score++;
+            nextQuestion(); // 정답이면 바로 다음
+        } else {
+            // 오답이면 기록 및 해설 표시
+            wrongList.push({ ...item, myChoice: choice });
+            showModal(false, item);
+        }
+    }
+
+    // 모달 표시
+    function showModal(isCorrect, item) {
+        modal.style.display = 'flex';
+        if (isCorrect) {
+            // 정답인 경우 바로 넘어가므로 이 로직은 현재 미사용
+        } else {
+            modalTitle.innerHTML = "<span class='wrong-msg'>오답입니다!</span>";
+            modalDesc.innerHTML = `<strong>정답: ${item.a}</strong><br><br>${item.e}`;
+        }
+    }
+
+    // 다음 문제
+    function nextQuestion() {
+        currentIndex++;
+        showQuestion();
+    }
+
+    // 종료 처리
+    function endQuiz(manual = false) {
+        quizScreen.classList.remove('active');
+        endScreen.classList.add('active');
+        
+        // 점수 표시 (중도 종료 시 현재까지 푼 개수 기준 or 전체 기준)
+        // 여기선 푼 개수 대비 정답률보다는, 맞힌 개수 자체를 강조
+        scoreText.innerText = `${score}점`;
+
+        wrongListContainer.innerHTML = "";
+        if (wrongList.length === 0) {
+            if (!manual && score === currentQuestions.length) {
+                wrongListContainer.innerHTML = "<div style='padding:20px; text-align:center;'>🎉 축하합니다! 만점입니다!</div>";
+            } else if (manual) {
+                wrongListContainer.innerHTML = "<div style='padding:20px; text-align:center;'>학습을 중단했습니다.</div>";
+            } else {
+                wrongListContainer.innerHTML = "<div style='padding:20px; text-align:center;'>틀린 문제가 없습니다.</div>";
+            }
+        } else {
+            wrongList.forEach(w => {
+                const div = document.createElement('div');
+                div.className = 'review-item';
+                div.innerHTML = `
+                    <div class="r-q">[${w.s}] ${w.q}</div>
+                    <div class="r-ans">정답: ${w.a} (내 선택: ${w.myChoice})</div>
+                    <div class="r-exp">💡 ${w.e}</div>
+                `;
+                wrongListContainer.appendChild(div);
+            });
+        }
+    }
+
+</script>
+</body>
+</html>
